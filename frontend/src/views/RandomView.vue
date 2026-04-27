@@ -133,22 +133,32 @@ async function fetchRandomThought() {
   
   try {
     let url = '/random/public'
-    if (authStore.isAuthenticated) {
-      url = '/random'
-    }
+    let useAuthApi = authStore.isAuthenticated
     
-    const response = await api.get(url)
-    thought.value = response.data
-    thought.value.isLikedByMe = false
-    
-    if (authStore.isAuthenticated) {
+    if (useAuthApi) {
       try {
-        const likeResponse = await api.get(`/likes/public/check/${thought.value.id}`)
-        thought.value.isLikedByMe = likeResponse.data.isLiked
-        thought.value.likeCount = likeResponse.data.likeCount
-      } catch (e) {
-        console.error('检查点赞状态失败:', e)
+        const response = await api.get('/random')
+        thought.value = response.data
+        thought.value.isLikedByMe = false
+        
+        try {
+          const likeResponse = await api.get(`/likes/public/check/${thought.value.id}`)
+          thought.value.isLikedByMe = likeResponse.data.isLiked
+          thought.value.likeCount = likeResponse.data.likeCount
+        } catch (e) {
+          console.error('检查点赞状态失败:', e)
+        }
+      } catch (authError) {
+        console.log('认证接口调用失败，回退到公共接口:', authError)
+        useAuthApi = false
+        const publicResponse = await api.get('/random/public')
+        thought.value = publicResponse.data
+        thought.value.isLikedByMe = false
       }
+    } else {
+      const publicResponse = await api.get('/random/public')
+      thought.value = publicResponse.data
+      thought.value.isLikedByMe = false
     }
     
     await loadComments()
