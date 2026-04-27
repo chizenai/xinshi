@@ -1,4 +1,5 @@
 import axios from 'axios'
+import router from '../router'
 
 const api = axios.create({
   baseURL: '/api',
@@ -23,11 +24,27 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status
+    
+    if (status === 401) {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
-      window.location.href = '/login'
+      router.push({ 
+        path: '/login', 
+        query: { redirect: router.currentRoute.value.fullPath, message: error.response?.data?.message || '登录已过期，请重新登录' }
+      })
+    } else if (status === 403) {
+      const message = error.response?.data?.message || '没有权限执行此操作，请先登录'
+      if (message.includes('登录') || message.includes('权限')) {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        router.push({ 
+          path: '/login', 
+          query: { redirect: router.currentRoute.value.fullPath, message }
+        })
+      }
     }
+    
     return Promise.reject(error)
   }
 )

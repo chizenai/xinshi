@@ -65,6 +65,10 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 
+if (route.query.message) {
+  error.value = route.query.message
+}
+
 async function handleLogin() {
   loading.value = true
   error.value = ''

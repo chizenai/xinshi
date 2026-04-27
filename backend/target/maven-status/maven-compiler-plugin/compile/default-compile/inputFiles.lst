@@ -1,3 +1,4 @@
+D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\dto\ApiResponse.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\repository\UserRepository.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\dto\CommentRequest.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\controller\LikeController.java
@@ -15,14 +16,17 @@ D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\security\SecurityC
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\service\LikeService.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\dto\ThoughtRequest.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\service\CommentService.java
+D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\security\JwtAuthenticationEntryPoint.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\controller\CategoryController.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\controller\ThoughtController.java
+D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\security\CustomAccessDeniedHandler.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\controller\AuthController.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\repository\CommentRepository.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\dto\LoginRequest.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\security\JwtAuthenticationFilter.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\entity\Like.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\entity\User.java
+D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\config\GlobalExceptionHandler.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\dto\RegisterRequest.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\repository\LikeRepository.java
 D:\xm\新建文件夹\xinshi\backend\src\main\java\com\xinshi\service\UserService.java
