@@ -96,11 +96,15 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { useToastStore } from '../stores/toast'
 import api from '../api'
 import NavBar from '../components/NavBar.vue'
 
 const authStore = useAuthStore()
+const toastStore = useToastStore()
+const router = useRouter()
 
 const thought = ref(null)
 const comments = ref([])
@@ -150,7 +154,7 @@ async function fetchRandomThought() {
     await loadComments()
   } catch (error) {
     console.error('抽取心事失败:', error)
-    alert('暂时没有更多心事了，稍后再试试吧～')
+    toastStore.warning('暂时没有更多心事了，稍后再试试吧～')
   } finally {
     loading.value = false
   }
@@ -170,7 +174,8 @@ async function loadComments() {
 
 async function toggleLike() {
   if (!authStore.isAuthenticated) {
-    alert('请先登录')
+    toastStore.warning('请先登录后再点赞')
+    router.push({ path: '/login', query: { redirect: '/random' } })
     return
   }
   
@@ -182,13 +187,19 @@ async function toggleLike() {
     thought.value.likeCount = response.data.likeCount
   } catch (error) {
     console.error('点赞失败:', error)
-    alert('操作失败，请稍后重试')
+    if (error.response?.status === 401) {
+      toastStore.warning('请先登录后再点赞')
+      router.push({ path: '/login', query: { redirect: '/random' } })
+    } else {
+      toastStore.error('操作失败，请稍后重试')
+    }
   }
 }
 
 async function submitComment() {
   if (!authStore.isAuthenticated) {
-    alert('请先登录')
+    toastStore.warning('请先登录后再发表评论')
+    router.push({ path: '/login', query: { redirect: '/random' } })
     return
   }
   
@@ -206,10 +217,15 @@ async function submitComment() {
     commentContent.value = ''
     thought.value.commentCount++
     
-    alert('评论发送成功！你的温暖会被收到的 💕')
+    toastStore.success('评论发送成功！你的温暖会被收到的 💕')
   } catch (error) {
     console.error('发表评论失败:', error)
-    alert('发表评论失败，请稍后重试')
+    if (error.response?.status === 401) {
+      toastStore.warning('请先登录后再发表评论')
+      router.push({ path: '/login', query: { redirect: '/random' } })
+    } else {
+      toastStore.error('发表评论失败，请稍后重试')
+    }
   } finally {
     submittingComment.value = false
   }

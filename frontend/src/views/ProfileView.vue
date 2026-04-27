@@ -82,10 +82,12 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
+import { useToastStore } from '../stores/toast'
 import api from '../api'
 import NavBar from '../components/NavBar.vue'
 
 const authStore = useAuthStore()
+const toastStore = useToastStore()
 
 const myThoughts = ref([])
 const loading = ref(false)
@@ -131,10 +133,10 @@ async function deleteThought(thoughtId) {
   try {
     await api.delete(`/thoughts/${thoughtId}`)
     myThoughts.value = myThoughts.value.filter(t => t.id !== thoughtId)
-    alert('删除成功')
+    toastStore.success('删除成功')
   } catch (error) {
     console.error('删除失败:', error)
-    alert('删除失败，请稍后重试')
+    toastStore.error('删除失败，请稍后重试')
   }
 }
 
