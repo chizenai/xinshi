@@ -116,11 +116,15 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { useToastStore } from '../stores/toast'
 import api from '../api'
 import NavBar from '../components/NavBar.vue'
 
 const authStore = useAuthStore()
+const toastStore = useToastStore()
+const router = useRouter()
 
 const thoughts = ref([])
 const selectedFilter = ref('all')
@@ -205,7 +209,8 @@ async function checkLikeStatus() {
 
 async function toggleLike(thought) {
   if (!authStore.isAuthenticated) {
-    alert('请先登录')
+    toastStore.warning('请先登录后再点赞')
+    router.push({ path: '/login', query: { redirect: '/square' } })
     return
   }
   
@@ -215,7 +220,12 @@ async function toggleLike(thought) {
     thought.likeCount = response.data.likeCount
   } catch (error) {
     console.error('点赞失败:', error)
-    alert('操作失败，请稍后重试')
+    if (error.response?.status === 401) {
+      toastStore.warning('请先登录后再点赞')
+      router.push({ path: '/login', query: { redirect: '/square' } })
+    } else {
+      toastStore.error('操作失败，请稍后重试')
+    }
   }
 }
 
@@ -240,7 +250,8 @@ async function toggleComments(thoughtId) {
 
 async function submitComment(thoughtId) {
   if (!authStore.isAuthenticated) {
-    alert('请先登录')
+    toastStore.warning('请先登录后再发表评论')
+    router.push({ path: '/login', query: { redirect: '/square' } })
     return
   }
   
@@ -263,9 +274,15 @@ async function submitComment(thoughtId) {
     if (thought) {
       thought.commentCount++
     }
+    toastStore.success('评论发表成功！')
   } catch (error) {
     console.error('发表评论失败:', error)
-    alert('发表评论失败，请稍后重试')
+    if (error.response?.status === 401) {
+      toastStore.warning('请先登录后再发表评论')
+      router.push({ path: '/login', query: { redirect: '/square' } })
+    } else {
+      toastStore.error('发表评论失败，请稍后重试')
+    }
   }
 }
 

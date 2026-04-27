@@ -96,10 +96,12 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { useToastStore } from '../stores/toast'
 import api from '../api'
 import NavBar from '../components/NavBar.vue'
 
 const authStore = useAuthStore()
+const toastStore = useToastStore()
 const router = useRouter()
 
 const thoughtContent = ref('')
@@ -145,11 +147,13 @@ function initLeaves() {
 
 async function submitThought() {
   if (!authStore.isAuthenticated) {
+    toastStore.warning('请先登录后再发布心事')
     router.push({ path: '/login', query: { redirect: '/' } })
     return
   }
 
   if (!thoughtContent.value.trim()) {
+    toastStore.warning('请输入心事内容')
     return
   }
 
@@ -163,10 +167,15 @@ async function submitThought() {
     })
 
     thoughtContent.value = ''
-    alert('心事发布成功！')
+    toastStore.success('心事发布成功！')
   } catch (error) {
     console.error('发布失败:', error)
-    alert('发布失败，请稍后重试')
+    if (error.response?.status === 401) {
+      toastStore.warning('请先登录后再发布心事')
+      router.push({ path: '/login', query: { redirect: '/' } })
+    } else {
+      toastStore.error('发布失败，请稍后重试')
+    }
   } finally {
     submitting.value = false
   }

@@ -35,6 +35,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/thoughts/public/**").permitAll()
+                        .requestMatchers("/api/comments/public/**").permitAll()
+                        .requestMatchers("/api/likes/public/**").permitAll()
                         .requestMatchers("/api/categories/public/**").permitAll()
                         .requestMatchers("/api/random/public/**").permitAll()
                         .anyRequest().authenticated()
