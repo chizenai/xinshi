@@ -255,7 +255,7 @@ async function submitComment() {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(180deg, rgba(34, 139, 34, 0.95), rgba(144, 238, 144, 0.9));
+  background: var(--bg-primary);
   z-index: -1;
 }
 
@@ -312,11 +312,11 @@ async function submitComment() {
 }
 
 .thought-card {
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--bg-secondary);
   backdrop-filter: blur(10px);
   border-radius: 25px;
   padding: 30px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-primary);
 }
 
 .thought-header {
@@ -336,7 +336,7 @@ async function submitComment() {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #228B22, #32CD32);
+  background: var(--bg-button);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -353,31 +353,31 @@ async function submitComment() {
 
 .username {
   font-weight: 600;
-  color: #333;
+  color: var(--text-primary);
   font-size: 1.1rem;
 }
 
 .category-tag {
   font-size: 0.85rem;
-  color: #228B22;
-  background: rgba(34, 139, 34, 0.1);
+  color: var(--text-accent);
+  background: var(--bg-card);
   padding: 4px 12px;
   border-radius: 15px;
   width: fit-content;
 }
 
 .created-time {
-  color: #999;
+  color: var(--text-light);
   font-size: 0.9rem;
 }
 
 .thought-content {
-  color: #444;
+  color: var(--text-secondary);
   line-height: 2;
   margin-bottom: 20px;
   font-size: 1.05rem;
   padding: 15px;
-  background: rgba(34, 139, 34, 0.05);
+  background: var(--bg-card);
   border-radius: 15px;
 }
 
@@ -385,7 +385,7 @@ async function submitComment() {
   display: flex;
   gap: 25px;
   padding-top: 15px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--border-light);
 }
 
 .action-btn {
@@ -395,24 +395,24 @@ async function submitComment() {
   background: none;
   border: none;
   cursor: pointer;
-  color: #666;
+  color: var(--text-muted);
   font-size: 1rem;
-  transition: all 0.3s ease;
+  transition: var(--transition-normal);
 }
 
 .action-btn:hover {
-  color: #228B22;
+  color: var(--text-accent);
 }
 
 .action-btn.liked {
-  color: #e74c3c;
+  color: var(--text-danger);
 }
 
 .action-info {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #888;
+  color: var(--text-light);
   font-size: 0.95rem;
 }
 
@@ -423,11 +423,11 @@ async function submitComment() {
 .comments-section {
   margin-top: 25px;
   padding-top: 20px;
-  border-top: 1px dashed #eee;
+  border-top: var(--border-divider);
 }
 
 .comments-title {
-  color: #228B22;
+  color: var(--text-accent);
   font-size: 1.1rem;
   margin-bottom: 15px;
 }
@@ -442,36 +442,38 @@ async function submitComment() {
 .comment-input {
   width: 100%;
   padding: 15px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--input-border);
   border-radius: 15px;
+  background: var(--bg-card);
+  color: var(--text-primary);
   resize: none;
   font-size: 1rem;
   font-family: inherit;
   line-height: 1.6;
+  transition: var(--transition-fast);
 }
 
 .comment-input:focus {
   outline: none;
-  border-color: #228B22;
-  box-shadow: 0 0 0 3px rgba(34, 139, 34, 0.1);
+  border-color: var(--input-focus-border);
 }
 
 .comment-submit-btn {
   align-self: flex-end;
   padding: 12px 30px;
-  background: linear-gradient(135deg, #228B22, #32CD32);
+  background: var(--bg-button);
   color: white;
   border: none;
   border-radius: 20px;
   cursor: pointer;
   font-weight: 600;
   font-size: 1rem;
-  transition: all 0.3s ease;
+  transition: var(--transition-normal);
 }
 
 .comment-submit-btn:hover:not(:disabled) {
   transform: scale(1.05);
-  box-shadow: 0 5px 20px rgba(34, 139, 34, 0.4);
+  box-shadow: var(--shadow-hover);
 }
 
 .comment-submit-btn:disabled {
@@ -484,7 +486,7 @@ async function submitComment() {
 }
 
 .existing-title {
-  color: #666;
+  color: var(--text-muted);
   font-size: 0.95rem;
   margin-bottom: 12px;
 }
@@ -496,7 +498,7 @@ async function submitComment() {
 }
 
 .comment-item {
-  background: rgba(34, 139, 34, 0.05);
+  background: var(--bg-card);
   padding: 12px 15px;
   border-radius: 12px;
 }
@@ -509,17 +511,17 @@ async function submitComment() {
 
 .comment-user {
   font-weight: 600;
-  color: #228B22;
+  color: var(--text-accent);
   font-size: 0.9rem;
 }
 
 .comment-time {
-  color: #999;
+  color: var(--text-light);
   font-size: 0.8rem;
 }
 
 .comment-content {
-  color: #555;
+  color: var(--text-secondary);
   font-size: 0.95rem;
   line-height: 1.5;
 }

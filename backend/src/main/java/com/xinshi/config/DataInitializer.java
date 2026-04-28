@@ -38,7 +38,31 @@ public class DataInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        if (userRepository.count() == 0) {
+        User admin = userRepository.findByUsername("admin").orElse(null);
+        if (admin == null) {
+            admin = new User();
+            admin.setUsername("admin");
+            admin.setPassword(passwordEncoder.encode("123456"));
+            admin.setEmail("admin@xinshi.com");
+            admin.setBio("系统管理员");
+            admin.setRole(User.Role.ADMIN);
+            admin.setIsActive(true);
+            admin.setCreatedAt(LocalDateTime.now());
+            admin.setUpdatedAt(LocalDateTime.now());
+            userRepository.save(admin);
+            System.out.println("Admin user created with password: 123456");
+        } else {
+            String testPassword = "123456";
+            if (!passwordEncoder.matches(testPassword, admin.getPassword())) {
+                admin.setPassword(passwordEncoder.encode(testPassword));
+                admin.setRole(User.Role.ADMIN);
+                admin.setIsActive(true);
+                userRepository.save(admin);
+                System.out.println("Admin user password updated to: 123456");
+            }
+        }
+        
+        if (userRepository.count() <= 1) {
             User user1 = createUser("小明", "xiaoming@example.com");
             User user2 = createUser("小红", "xiaohong@example.com");
             User user3 = createUser("张三", "zhangsan@example.com");

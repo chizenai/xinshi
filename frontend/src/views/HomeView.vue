@@ -93,16 +93,18 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useToastStore } from '../stores/toast'
+import { useThemeStore } from '../stores/theme'
 import api from '../api'
 import NavBar from '../components/NavBar.vue'
 
 const authStore = useAuthStore()
 const toastStore = useToastStore()
 const router = useRouter()
+const themeStore = useThemeStore()
 
 const thoughtContent = ref('')
 const selectedCategory = ref('生活')
@@ -112,7 +114,10 @@ const submitting = ref(false)
 const leavesContainer = ref(null)
 const leaves = ref([])
 
-const treeImage = 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20serene%20big%20tree%20in%20a%20peaceful%20forest%20with%20soft%20sunlight%20filtering%20through%20leaves%2C%20nature%20background%2C%20green%20tones%2C%20healing%20atmosphere&image_size=landscape_16_9'
+const dayTreeImage = 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20serene%20big%20tree%20in%20a%20peaceful%20forest%20with%20soft%20sunlight%20filtering%20through%20leaves%2C%20nature%20background%2C%20green%20tones%2C%20healing%20atmosphere&image_size=landscape_16_9'
+const nightTreeImage = 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20mysterious%20big%20tree%20at%20night%20under%20starry%20sky%2C%20moonlight%20shining%20through%20silhouette%20leaves%2C%20dark%20blue%20and%20purple%20tones%2C%20peaceful%20night%20atmosphere&image_size=landscape_16_9'
+
+const treeImage = computed(() => themeStore.isDark ? nightTreeImage : dayTreeImage)
 
 const categories = ['工作', '学习', '社交', '家庭', '爱情', '友情', '生活', '其他']
 
@@ -220,11 +225,7 @@ onUnmounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(34, 139, 34, 0.4),
-    rgba(0, 100, 0, 0.5)
-  );
+  background: var(--bg-primary);
 }
 
 .falling-leaves {
@@ -279,7 +280,7 @@ onUnmounted(() => {
 .main-title {
   font-size: 4rem;
   font-weight: bold;
-  color: white;
+  color: var(--text-white);
   text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
   margin-bottom: 15px;
   letter-spacing: 5px;
@@ -301,34 +302,35 @@ onUnmounted(() => {
 .glass-input-container {
   width: 100%;
   max-width: 700px;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--bg-secondary);
   backdrop-filter: blur(20px);
   border-radius: 25px;
   padding: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-primary);
 }
 
 .glass-textarea {
   width: 100%;
   padding: 20px;
-  border: none;
+  border: 1px solid var(--input-border);
   border-radius: 15px;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
   font-size: 1.1rem;
   resize: none;
   outline: none;
-  transition: all 0.3s ease;
+  transition: var(--transition-normal);
   font-family: inherit;
 }
 
 .glass-textarea:focus {
-  box-shadow: 0 0 0 3px rgba(34, 139, 34, 0.3);
-  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 3px rgba(var(--text-accent), 0.3);
+  border-color: var(--input-focus-border);
 }
 
 .glass-textarea::placeholder {
-  color: #999;
+  color: var(--text-muted);
 }
 
 .input-actions {
@@ -340,7 +342,7 @@ onUnmounted(() => {
 }
 
 .category-label {
-  color: white;
+  color: var(--text-white);
   font-weight: 500;
   margin-right: 10px;
   text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
@@ -355,22 +357,22 @@ onUnmounted(() => {
 
 .category-chip {
   padding: 8px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
+  border: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+  color: var(--text-white);
   border-radius: 20px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: var(--transition-normal);
   font-size: 0.9rem;
 }
 
 .category-chip:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--bg-hover);
 }
 
 .category-chip.active {
-  background: rgba(34, 139, 34, 0.8);
-  border-color: rgba(34, 139, 34, 0.8);
+  background: var(--bg-button);
+  border-color: transparent;
   color: white;
 }
 
@@ -381,7 +383,7 @@ onUnmounted(() => {
 .checkbox-label {
   display: flex;
   align-items: center;
-  color: white;
+  color: var(--text-white);
   cursor: pointer;
   text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
 }
@@ -393,16 +395,16 @@ onUnmounted(() => {
 .checkmark {
   width: 20px;
   height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.5);
+  border: 2px solid var(--border-color);
   border-radius: 4px;
   margin-right: 8px;
   position: relative;
-  transition: all 0.3s ease;
+  transition: var(--transition-fast);
 }
 
 .anonymous-checkbox:checked + .checkmark {
-  background: rgba(34, 139, 34, 0.8);
-  border-color: rgba(34, 139, 34, 0.8);
+  background: var(--bg-button);
+  border-color: transparent;
 }
 
 .anonymous-checkbox:checked + .checkmark::after {
@@ -418,19 +420,19 @@ onUnmounted(() => {
 .submit-btn {
   width: 100%;
   padding: 15px;
-  background: linear-gradient(135deg, #228B22, #32CD32);
+  background: var(--bg-button);
   color: white;
   border: none;
   border-radius: 12px;
   font-size: 1.1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: var(--transition-normal);
 }
 
 .submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(34, 139, 34, 0.4);
+  box-shadow: var(--shadow-hover);
 }
 
 .submit-btn:disabled {
@@ -451,20 +453,20 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   padding: 25px 40px;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--bg-tertiary);
   backdrop-filter: blur(10px);
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--border-color);
   text-decoration: none;
-  color: white;
-  transition: all 0.3s ease;
+  color: var(--text-white);
+  transition: var(--transition-normal);
   min-width: 180px;
 }
 
 .quick-link-card:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--bg-hover);
   transform: translateY(-5px);
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-hover);
 }
 
 .link-icon {
