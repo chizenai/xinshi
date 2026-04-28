@@ -17,10 +17,10 @@ public interface ThoughtRepository extends JpaRepository<Thought, Long> {
     Page<Thought> findByCategoryOrderByCreatedAtDesc(String category, Pageable pageable);
     List<Thought> findByUserIdOrderByCreatedAtDesc(Long userId);
     
-    @Query(value = "SELECT * FROM thoughts ORDER BY RAND() LIMIT 1", nativeQuery = true)
+    @Query(value = "SELECT * FROM thoughts WHERE status = 'APPROVED' ORDER BY RAND() LIMIT 1", nativeQuery = true)
     Thought findRandomThought();
     
-    @Query(value = "SELECT * FROM thoughts WHERE id != ?1 ORDER BY RAND() LIMIT 1", nativeQuery = true)
+    @Query(value = "SELECT * FROM thoughts WHERE status = 'APPROVED' AND id != ?1 ORDER BY RAND() LIMIT 1", nativeQuery = true)
     Thought findRandomThoughtExcludingId(Long excludeId);
     
     Page<Thought> findByStatusOrderByCreatedAtDesc(Thought.Status status, Pageable pageable);

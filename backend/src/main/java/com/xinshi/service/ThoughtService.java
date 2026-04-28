@@ -37,7 +37,7 @@ public class ThoughtService {
         thought.setUser(user);
         thought.setLikeCount(0);
         thought.setCommentCount(0);
-        thought.setStatus(Thought.Status.APPROVED);
+        thought.setStatus(Thought.Status.PENDING);
         thought.setReportedCount(0);
 
         return thoughtRepository.save(thought);
