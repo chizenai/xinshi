@@ -31,6 +31,13 @@ public class Thought {
     @Column(nullable = false)
     private Integer commentCount = 0;
 
+    @Column(nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'PENDING'")
+    @Enumerated(EnumType.STRING)
+    private Status status = Status.APPROVED;
+
+    @Column(nullable = false, columnDefinition = "INT DEFAULT 0")
+    private Integer reportedCount = 0;
+
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
@@ -40,10 +47,22 @@ public class Thought {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
+        if (status == null) {
+            status = Status.APPROVED;
+        }
+        if (reportedCount == null) {
+            reportedCount = 0;
+        }
     }
 
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+    }
+
+    public enum Status {
+        PENDING,
+        APPROVED,
+        REJECTED
     }
 }

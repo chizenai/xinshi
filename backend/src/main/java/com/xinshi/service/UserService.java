@@ -38,11 +38,20 @@ public class UserService {
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setEmail(request.getEmail());
+        user.setRole(User.Role.USER);
+        user.setIsActive(true);
 
         return userRepository.save(user);
     }
 
     public String login(LoginRequest request) {
+        User user = userRepository.findByUsername(request.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        
+        if (!user.getIsActive()) {
+            throw new RuntimeException("Account has been disabled");
+        }
+
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
         );
@@ -68,5 +77,15 @@ public class UserService {
 
     public User findByUsername(String username) {
         return userRepository.findByUsername(username).orElse(null);
+    }
+    
+    public User.Role getCurrentUserRole() {
+        User user = getCurrentUser();
+        return user != null ? user.getRole() : null;
+    }
+    
+    public boolean isAdmin() {
+        User user = getCurrentUser();
+        return user != null && user.getRole() == User.Role.ADMIN;
     }
 }

@@ -7,6 +7,10 @@ export const useAuthStore = defineStore('auth', () => {
   const user = ref(JSON.parse(localStorage.getItem('user') || 'null'))
 
   const isAuthenticated = computed(() => !!token.value)
+  
+  const isAdmin = computed(() => {
+    return user.value?.role === 'ADMIN'
+  })
 
   async function login(username, password) {
     try {
@@ -17,7 +21,8 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = {
         id: data.id,
         username: data.username,
-        email: data.email
+        email: data.email,
+        role: data.role
       }
 
       localStorage.setItem('token', data.token)
@@ -38,6 +43,23 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function fetchCurrentUser() {
+    if (!token.value) return
+    try {
+      const response = await api.get('/auth/me')
+      const data = response.data
+      user.value = {
+        id: data.id,
+        username: data.username,
+        email: data.email,
+        role: data.role
+      }
+      localStorage.setItem('user', JSON.stringify(user.value))
+    } catch (error) {
+      console.error('Failed to fetch current user:', error)
+    }
+  }
+
   function logout() {
     token.value = null
     user.value = null
@@ -49,8 +71,10 @@ export const useAuthStore = defineStore('auth', () => {
     token,
     user,
     isAuthenticated,
+    isAdmin,
     login,
     register,
+    fetchCurrentUser,
     logout
   }
 })

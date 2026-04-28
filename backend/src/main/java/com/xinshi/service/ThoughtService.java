@@ -20,6 +20,9 @@ public class ThoughtService {
 
     @Autowired
     private UserService userService;
+    
+    @Autowired
+    private FollowService followService;
 
     public Thought createThought(ThoughtRequest request) {
         User user = userService.getCurrentUser();
@@ -34,16 +37,48 @@ public class ThoughtService {
         thought.setUser(user);
         thought.setLikeCount(0);
         thought.setCommentCount(0);
+        thought.setStatus(Thought.Status.APPROVED);
+        thought.setReportedCount(0);
 
         return thoughtRepository.save(thought);
     }
 
     public Page<Thought> getAllThoughts(Pageable pageable) {
-        return thoughtRepository.findAllByOrderByCreatedAtDesc(pageable);
+        return thoughtRepository.findByStatusOrderByCreatedAtDesc(Thought.Status.APPROVED, pageable);
     }
 
     public Page<Thought> getThoughtsByCategory(String category, Pageable pageable) {
-        return thoughtRepository.findByCategoryOrderByCreatedAtDesc(category, pageable);
+        return thoughtRepository.findByStatusAndCategoryOrderByCreatedAtDesc(Thought.Status.APPROVED, category, pageable);
+    }
+    
+    public Page<Thought> getThoughtsFromFollowing(Pageable pageable) {
+        User currentUser = userService.getCurrentUser();
+        if (currentUser == null) {
+            return getAllThoughts(pageable);
+        }
+        
+        List<Long> followingIds = followService.getFollowingIds(currentUser.getId());
+        if (followingIds.isEmpty()) {
+            return getAllThoughts(pageable);
+        }
+        
+        return thoughtRepository.findByStatusAndUserIdInOrderByCreatedAtDesc(
+                Thought.Status.APPROVED, followingIds, pageable);
+    }
+    
+    public Page<Thought> getThoughtsFromFollowingByCategory(String category, Pageable pageable) {
+        User currentUser = userService.getCurrentUser();
+        if (currentUser == null) {
+            return getThoughtsByCategory(category, pageable);
+        }
+        
+        List<Long> followingIds = followService.getFollowingIds(currentUser.getId());
+        if (followingIds.isEmpty()) {
+            return getThoughtsByCategory(category, pageable);
+        }
+        
+        return thoughtRepository.findByStatusAndUserIdInAndCategoryOrderByCreatedAtDesc(
+                Thought.Status.APPROVED, followingIds, category, pageable);
     }
 
     public List<Thought> getThoughtsByCurrentUser() {
@@ -79,7 +114,9 @@ public class ThoughtService {
         Thought thought = getThoughtById(id);
         User user = userService.getCurrentUser();
         if (user == null || !thought.getUser().getId().equals(user.getId())) {
-            throw new RuntimeException("Not authorized to delete this thought");
+            if (user == null || user.getRole() != User.Role.ADMIN) {
+                throw new RuntimeException("Not authorized to delete this thought");
+            }
         }
         thoughtRepository.delete(thought);
     }

@@ -1,3 +1,79 @@
+:root {
+  --bg-primary: linear-gradient(180deg, rgba(34, 139, 34, 0.95), rgba(144, 238, 144, 0.9));
+  --bg-secondary: rgba(255, 255, 255, 0.95);
+  --bg-tertiary: rgba(255, 255, 255, 0.15);
+  --bg-card: rgba(34, 139, 34, 0.05);
+  --bg-hover: rgba(255, 255, 255, 0.25);
+  --bg-button: linear-gradient(135deg, #228B22, #32CD32);
+  --bg-button-hover: #f0f0f0;
+  
+  --text-primary: #333;
+  --text-secondary: #444;
+  --text-tertiary: #555;
+  --text-muted: #666;
+  --text-light: #888;
+  --text-white: white;
+  --text-accent: #228B22;
+  --text-danger: #dc2626;
+  --text-warning: #f59e0b;
+  
+  --border-color: rgba(255, 255, 255, 0.4);
+  --border-light: #eee;
+  --border-divider: 1px dashed #eee;
+  
+  --shadow-primary: 0 8px 32px rgba(0, 0, 0, 0.1);
+  --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.15);
+  --shadow-nav: 0 2px 20px rgba(0, 0, 0, 0.1);
+  --shadow-avatar: 0 4px 15px rgba(34, 139, 34, 0.3);
+  
+  --transition-fast: all 0.2s ease;
+  --transition-normal: all 0.3s ease;
+  --transition-slow: all 0.5s ease;
+  
+  --navbar-bg: rgba(34, 139, 34, 0.85);
+  --input-border: #ddd;
+  --input-focus-border: #228B22;
+  --scrollbar-track: rgba(255, 255, 255, 0.1);
+  --scrollbar-thumb: rgba(34, 139, 34, 0.5);
+  --scrollbar-thumb-hover: rgba(34, 139, 34, 0.7);
+}
+
+.dark {
+  --bg-primary: linear-gradient(180deg, rgba(20, 30, 48, 0.95), rgba(36, 59, 85, 0.9));
+  --bg-secondary: rgba(30, 41, 59, 0.95);
+  --bg-tertiary: rgba(255, 255, 255, 0.08);
+  --bg-card: rgba(100, 149, 237, 0.1);
+  --bg-hover: rgba(255, 255, 255, 0.15);
+  --bg-button: linear-gradient(135deg, #6366f1, #8b5cf6);
+  --bg-button-hover: rgba(99, 102, 241, 0.2);
+  
+  --text-primary: #f1f5f9;
+  --text-secondary: #e2e8f0;
+  --text-tertiary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-light: #64748b;
+  --text-white: white;
+  --text-accent: #818cf8;
+  --text-danger: #f87171;
+  --text-warning: #fbbf24;
+  
+  --border-color: rgba(255, 255, 255, 0.15);
+  --border-light: rgba(255, 255, 255, 0.1);
+  --border-divider: 1px dashed rgba(255, 255, 255, 0.1);
+  
+  --shadow-primary: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.4);
+  --shadow-nav: 0 2px 20px rgba(0, 0, 0, 0.3);
+  --shadow-avatar: 0 4px 15px rgba(99, 102, 241, 0.3);
+  
+  --navbar-bg: rgba(30, 41, 59, 0.9);
+  --input-border: rgba(255, 255, 255, 0.2);
+  --input-focus-border: #818cf8;
+  --scrollbar-track: rgba(255, 255, 255, 0.05);
+  --scrollbar-thumb: rgba(99, 102, 241, 0.5);
+  --scrollbar-thumb-hover: rgba(99, 102, 241, 0.7);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -8,10 +84,69 @@ body {
   font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
+  background: var(--bg-primary);
+  transition: var(--transition-normal);
 }
 
 #app {
   min-height: 100vh;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.slide-enter-active,
+.slide-leave-active {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.slide-enter-from {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+.slide-leave-to {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+.scale-enter-active,
+.scale-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.scale-enter-from,
+.scale-leave-to {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.list-enter-active,
+.list-leave-active,
+.list-move {
+  transition: all 0.5s cubic-bezier(0.55, 0, 0.1, 1);
+}
+
+.list-enter-from {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+.list-leave-to {
+  opacity: 0;
+  transform: translateY(-30px);
+}
+
+.list-leave-active {
+  position: absolute;
 }
 
 @keyframes fadeIn {
@@ -36,6 +171,28 @@ body {
   }
 }
 
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @keyframes pulse {
   0%, 100% {
     transform: scale(1);
@@ -45,32 +202,104 @@ body {
   }
 }
 
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
 .fade-in {
-  animation: fadeIn 0.6s ease-out forwards;
+  animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .slide-in {
-  animation: slideIn 0.4s ease-out forwards;
+  animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.slide-in-right {
+  animation: slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.scale-in {
+  animation: scaleIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .pulse {
   animation: pulse 2s infinite;
 }
 
+.float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+.stagger-5 { animation-delay: 0.5s; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-tertiary) 50%, var(--bg-card) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--scrollbar-track);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(34, 139, 34, 0.5);
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
+  transition: var(--transition-normal);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(34, 139, 34, 0.7);
+  background: var(--scrollbar-thumb-hover);
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  background: none;
+  font-family: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+input, textarea {
+  font-family: inherit;
+  outline: none;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+::selection {
+  background: var(--text-accent);
+  color: white;
 }
