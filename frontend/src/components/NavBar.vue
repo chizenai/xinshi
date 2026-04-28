@@ -18,7 +18,20 @@
         </router-link>
         
         <div class="nav-right">
+          <button class="theme-toggle nav-link" @click="themeStore.toggleTheme" title="切换主题">
+            <span class="nav-icon">{{ themeStore.isDark ? '☀️' : '🌙' }}</span>
+          </button>
+          
           <template v-if="authStore.isAuthenticated">
+            <router-link v-if="authStore.isAdmin" to="/admin" class="nav-link">
+              <span class="nav-icon">⚙️</span>
+              管理
+            </router-link>
+            <router-link to="/messages" class="nav-link">
+              <span class="nav-icon">💬</span>
+              私信
+              <span v-if="unreadCount > 0" class="unread-badge">{{ unreadCount }}</span>
+            </router-link>
             <router-link to="/profile" class="nav-link">
               <span class="nav-icon">👤</span>
               {{ authStore.user?.username }}
@@ -36,16 +49,46 @@
 </template>
 
 <script setup>
+import { ref, onMounted, watch } from 'vue'
 import { useAuthStore } from '../stores/auth'
+import { useThemeStore } from '../stores/theme'
 import { useRouter } from 'vue-router'
+import api from '../api'
 
 const authStore = useAuthStore()
+const themeStore = useThemeStore()
 const router = useRouter()
+
+const unreadCount = ref(0)
+
+async function loadUnreadCount() {
+  if (!authStore.isAuthenticated) return
+  try {
+    const response = await api.get('/messages/unread/count')
+    unreadCount.value = response.data.count
+  } catch (error) {
+    console.error('Failed to load unread count:', error)
+  }
+}
 
 function handleLogout() {
   authStore.logout()
   router.push('/')
 }
+
+watch(() => authStore.isAuthenticated, () => {
+  if (authStore.isAuthenticated) {
+    loadUnreadCount()
+  } else {
+    unreadCount.value = 0
+  }
+})
+
+onMounted(() => {
+  if (authStore.isAuthenticated) {
+    loadUnreadCount()
+  }
+})
 </script>
 
 <style scoped>
@@ -55,9 +98,10 @@ function handleLogout() {
   left: 0;
   right: 0;
   z-index: 1000;
-  background: rgba(34, 139, 34, 0.85);
+  background: var(--navbar-bg);
   backdrop-filter: blur(10px);
-  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-nav);
+  transition: var(--transition-normal);
 }
 
 .nav-container {
@@ -73,9 +117,9 @@ function handleLogout() {
 .logo {
   font-size: 1.5rem;
   font-weight: bold;
-  color: white;
+  color: var(--text-white);
   text-decoration: none;
-  transition: transform 0.3s ease;
+  transition: var(--transition-normal);
 }
 
 .logo:hover {
@@ -89,22 +133,47 @@ function handleLogout() {
 }
 
 .nav-link {
-  color: white;
+  color: var(--text-white);
   text-decoration: none;
   padding: 8px 16px;
   border-radius: 20px;
-  transition: all 0.3s ease;
+  transition: var(--transition-normal);
   display: flex;
   align-items: center;
   gap: 5px;
+  position: relative;
 }
 
 .nav-link:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--bg-tertiary);
+}
+
+.theme-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
 }
 
 .nav-icon {
   font-size: 1rem;
+}
+
+.unread-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: var(--text-danger);
+  color: white;
+  font-size: 0.7rem;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  animation: pulse 2s infinite;
 }
 
 .nav-right {
@@ -114,19 +183,19 @@ function handleLogout() {
 }
 
 .nav-btn {
-  background: white;
-  color: #228B22;
+  background: var(--text-white);
+  color: var(--text-accent);
   border: none;
   padding: 8px 20px;
   border-radius: 20px;
   cursor: pointer;
   font-weight: 600;
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: var(--transition-normal);
 }
 
 .nav-btn:hover {
-  background: #f0f0f0;
+  background: var(--bg-button-hover);
   transform: scale(1.05);
 }
 

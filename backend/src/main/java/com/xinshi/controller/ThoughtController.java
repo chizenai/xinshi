@@ -39,6 +39,14 @@ public class ThoughtController {
         return ResponseEntity.ok(thoughtService.getAllThoughts(pageable));
     }
 
+    @GetMapping("/public/following")
+    public ResponseEntity<Page<Thought>> getFollowingThoughts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return ResponseEntity.ok(thoughtService.getThoughtsFromFollowing(pageable));
+    }
+
     @GetMapping("/public/category/{category}")
     public ResponseEntity<Page<Thought>> getThoughtsByCategory(
             @PathVariable String category,
@@ -46,6 +54,15 @@ public class ThoughtController {
             @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(thoughtService.getThoughtsByCategory(category, pageable));
+    }
+
+    @GetMapping("/public/following/category/{category}")
+    public ResponseEntity<Page<Thought>> getFollowingThoughtsByCategory(
+            @PathVariable String category,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return ResponseEntity.ok(thoughtService.getThoughtsFromFollowingByCategory(category, pageable));
     }
 
     @GetMapping("/public/{id}")
@@ -67,7 +84,10 @@ public class ThoughtController {
     public ResponseEntity<?> deleteThought(@PathVariable Long id) {
         try {
             thoughtService.deleteThought(id);
-            return ResponseEntity.ok("Thought deleted successfully");
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Thought deleted successfully");
+            return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

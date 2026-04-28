@@ -9,6 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -31,7 +34,7 @@ public class AuthController {
         try {
             String token = userService.login(request);
             User user = userService.findByUsername(request.getUsername());
-            return ResponseEntity.ok(new JwtResponse(token, "Bearer", user.getId(), user.getUsername(), user.getEmail()));
+            return ResponseEntity.ok(new JwtResponse(token, "Bearer", user.getId(), user.getUsername(), user.getEmail(), user.getRole().name()));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -43,6 +46,14 @@ public class AuthController {
         if (user == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(user);
+        Map<String, Object> response = new HashMap<>();
+        response.put("id", user.getId());
+        response.put("username", user.getUsername());
+        response.put("email", user.getEmail());
+        response.put("avatar", user.getAvatar());
+        response.put("bio", user.getBio());
+        response.put("role", user.getRole().name());
+        response.put("createdAt", user.getCreatedAt());
+        return ResponseEntity.ok(response);
     }
 }
